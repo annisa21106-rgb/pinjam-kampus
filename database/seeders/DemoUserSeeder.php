@@ -13,20 +13,11 @@ class DemoUserSeeder extends Seeder
     {
         User::updateOrCreate(
             ['email' => 'admin@kampus.ac.id'],
-            [
-                'name' => 'Admin Sarpras',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-            ]
+            ['name' => 'Admin Sarpras', 'password' => Hash::make('password123'), 'role' => 'admin']
         );
-
         User::updateOrCreate(
             ['email' => 'mahasiswa@kampus.ac.id'],
-            [
-                'name' => 'Mahasiswa Uji',
-                'password' => Hash::make('password123'),
-                'role' => 'user',
-            ]
+            ['name' => 'Mahasiswa Kampus', 'password' => Hash::make('password123'), 'role' => 'user']
         );
 
         foreach ([
@@ -34,15 +25,10 @@ class DemoUserSeeder extends Seeder
             ['Kamera DSLR Canon', 'Alat', 'Baik', true],
             ['Ruang Rapat Lt. 2', 'Ruangan', 'Baik', true],
             ['Mic Wireless Set', 'Alat', 'Perlu Cek', false],
-        ] as [$name, $category, $condition, $isAvailable]) {
-            Item::firstOrCreate(
-                ['name' => $name],
-                [
-                    'category' => $category,
-                    'condition_status' => $condition,
-                    'is_available' => $isAvailable,
-                ]
-            );
+        ] as [$name, $category, $condition, $avail]) {
+            Item::firstOrCreate(['name' => $name], [
+                'category' => $category, 'condition_status' => $condition, 'is_available' => $avail,
+            ]);
         }
     }
 }
