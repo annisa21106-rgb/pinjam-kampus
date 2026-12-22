@@ -57,3 +57,10 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Modul Orang 4 — Admin & Pengembalian (PinjamKampus)
+
+- **Kelola Item:** manajemen daftar barang kampus yang tersedia untuk dipinjam.
+- **Verifikasi Peminjaman:** peninjauan dan persetujuan/penolakan pengajuan peminjaman oleh admin.
+- **Detail & Pengembalian:** pencatatan proses pengembalian beserta perbandingan bukti foto awal dan foto saat kembali.
+- **Laporan Bulanan & Ekspor Excel:** rekapitulasi data peminjaman/pengembalian per periode dan ekspor laporan ke format Excel.
