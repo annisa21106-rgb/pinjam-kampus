@@ -1,8 +1,8 @@
 @extends('layouts.app', ['title' => 'Verifikasi Peminjaman'])
 
 @section('content')
-<div class="bg-white rounded border table-responsive">
-    <table class="table mb-0 align-middle">
+<div class="pk-card pk-table-wrap">
+    <table class="pk-table">
         <thead>
             <tr>
                 <th>Kode</th>
@@ -18,10 +18,10 @@
             @forelse ($borrowings as $b)
                 @php
                     $badgeClass = match ($b->status) {
-                        'Disetujui' => 'bg-success',
-                        'Ditolak' => 'bg-danger',
-                        'Dikembalikan' => 'bg-primary',
-                        default => 'bg-warning text-dark',
+                        'Disetujui' => 'pk-badge--approved',
+                        'Ditolak' => 'pk-badge--rejected',
+                        'Dikembalikan' => 'pk-badge--returned',
+                        default => 'pk-badge--waiting',
                     };
                 @endphp
                 <tr>
@@ -30,14 +30,14 @@
                     <td>{{ $b->item->name }}</td>
                     <td class="small">{{ $b->start_date->format('d/m/Y') }} - {{ $b->end_date->format('d/m/Y') }}</td>
                     <td class="small" style="max-width:220px;">{{ $b->purpose }}</td>
-                    <td><span class="badge {{ $badgeClass }}">{{ $b->status }}</span></td>
+                    <td><span class="pk-badge {{ $badgeClass }}">{{ $b->status }}</span></td>
                     <td>
-                        <div class="d-flex flex-column gap-2">
-                            <div class="d-flex gap-1 flex-wrap">
+                        <div class="pk-action-stack">
+                            <div class="pk-action-row">
                                 @if ($b->status === 'Menunggu')
                                     <form method="POST" action="{{ route('admin.peminjaman.approve', $b) }}">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-success" style="background:#10B981;border-color:#10B981;">
+                                        <button type="submit" class="btn btn-sm pk-btn-emerald">
                                             Setujui
                                         </button>
                                     </form>
@@ -47,7 +47,7 @@
                                 </a>
                             </div>
                             @if ($b->status === 'Menunggu')
-                                <form method="POST" action="{{ route('admin.peminjaman.reject', $b) }}" class="d-flex gap-1">
+                                <form method="POST" action="{{ route('admin.peminjaman.reject', $b) }}" class="pk-action-row">
                                     @csrf
                                     <input
                                         type="text"
