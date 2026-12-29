@@ -1,129 +1,85 @@
-@extends('layouts.app', ['title' => 'Katalog Alat & Ruangan'])
+@extends('layouts.app', ['title' => 'Katalog'])
 
 @section('content')
-<form method="GET" action="{{ route('katalog.index') }}" class="row g-2 bg-white p-3 rounded border mb-4">
-    <div class="col-md-3">
-        <label class="form-label small text-secondary mb-1">Cari Item</label>
-        <input type="text" name="search" value="{{ $search }}" class="form-control" placeholder="LCD, Kamera, Ruang...">
-    </div>
-    <div class="col-md-2">
-        <label class="form-label small text-secondary mb-1">Kategori</label>
-        <select name="category" class="form-select">
-            <option value="">Semua</option>
-            <option value="Alat" @selected($category === 'Alat')>Alat</option>
-            <option value="Ruangan" @selected($category === 'Ruangan')>Ruangan</option>
-        </select>
-    </div>
-    <div class="col-md-2">
-        <label class="form-label small text-secondary mb-1">Tanggal Mulai</label>
-        <input type="date" name="start_date" value="{{ $startDate }}" class="form-control">
-    </div>
-    <div class="col-md-2">
-        <label class="form-label small text-secondary mb-1">Tanggal Selesai</label>
-        <input type="date" name="end_date" value="{{ $endDate }}" class="form-control">
-    </div>
-    <div class="col-md-3 d-flex align-items-end gap-2">
-        <button type="submit" class="btn btn-primary flex-grow-1" style="background:#1E3A8A;border-color:#1E3A8A;">
-            Cek Ketersediaan
-        </button>
-        <a href="{{ route('katalog.index') }}" class="btn btn-outline-secondary">Reset</a>
+<div class="mb-4">
+    <div class="text-uppercase small fw-semibold text-secondary" style="font-size:11px;letter-spacing:.05em;">Portal Peminjaman</div>
+    <h1 class="h3 fw-bold mb-1">Katalog</h1>
+    <p class="text-secondary small mb-0">Cari peralatan kampus dan cek ketersediaannya.</p>
+</div>
+
+<form method="GET" action="{{ route('katalog.index') }}" class="card-pk p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small text-secondary mb-1">Cari Item</label>
+            <input type="text" name="search" value="{{ $search }}" class="form-control" placeholder="Proyektor, Kamera...">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary mb-1">Kategori</label>
+            <select name="category" class="form-select">
+                <option value="">Semua kategori</option>
+                <option value="Alat" @selected($category === 'Alat')>Alat</option>
+                <option value="Ruangan" @selected($category === 'Ruangan')>Ruangan</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary mb-1">Tanggal Mulai</label>
+            <input type="date" name="start_date" value="{{ $startDate }}" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary mb-1">Tanggal Selesai</label>
+            <input type="date" name="end_date" value="{{ $endDate }}" class="form-control">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-navy flex-grow-1">Cek Ketersediaan</button>
+            <a href="{{ route('katalog.index') }}" class="btn btn-outline-secondary rounded-3">Reset filter</a>
+        </div>
     </div>
 </form>
 
-@if ($startDate && $endDate)
-    <div class="alert alert-info py-2 small">
-        Menampilkan ketersediaan untuk rentang <strong>{{ $startDate }}</strong> s/d <strong>{{ $endDate }}</strong>.
-    </div>
-@endif
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">Peralatan kampus</h2>
+    <span class="badge rounded-pill badge-soft-info px-3 py-2">Inventaris bersama</span>
+</div>
 
 <div class="row g-3">
-    @forelse ($items as $item)
+    @forelse($items as $item)
         @php
             $isBooked = in_array($item->id, $bookedItemIds, true);
-            $hasConflict = ! $item->is_available || $isBooked;
+            $hasConflict = !$item->is_available || $isBooked;
             $alts = $alternativesByItem[$item->id] ?? collect();
         @endphp
-
-        <div class="col-md-4">
-            <div class="card p-3 h-100 border">
-                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                    <span class="badge bg-light text-dark border">{{ $item->category }}</span>
-                    @if (! $item->is_available)
-                        <span class="badge bg-danger">Tidak Tersedia</span>
-                    @elseif ($isBooked)
-                        <span class="badge bg-warning text-dark">Bentrok Jadwal</span>
+        <div class="col-md-6 col-xl-4">
+            <div class="card-pk p-3 h-100 d-flex flex-column">
+                <div class="rounded-3 mb-3 d-flex align-items-center justify-content-center" style="height:160px;background:#F1F5F9;">
+                    <i class="bi bi-{{ $item->category === 'Ruangan' ? 'building' : 'camera' }} display-4 text-secondary opacity-50"></i>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge rounded-pill badge-soft-info">{{ $item->category }}</span>
+                    @if($hasConflict)
+                        <span class="badge rounded-pill badge-soft-warning">• Tidak tersedia</span>
                     @else
-                        <span class="badge" style="background:#10B981;">Tersedia</span>
+                        <span class="badge rounded-pill badge-soft-success">• Tersedia</span>
                     @endif
                 </div>
+                <h3 class="h6 fw-bold mb-1">{{ $item->name }}</h3>
+                <p class="small text-secondary mb-3">Kondisi: {{ $item->condition_status }}</p>
 
-                <h2 class="h6 fw-bold mb-1">{{ $item->name }}</h2>
-                <div class="small text-secondary mb-3">Kondisi: {{ $item->condition_status }}</div>
-
-                @if ($hasConflict)
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-outline-warning mt-auto"
-                        data-bs-toggle="modal"
-                        data-bs-target="#altModal{{ $item->id }}">
-                        Alternatif
-                    </button>
-                @else
-                    <a
-                        href="{{ route('peminjaman.create', [
-                            'item_id' => $item->id,
-                            'start_date' => $startDate,
-                            'end_date' => $endDate,
-                        ]) }}"
-                        class="btn btn-sm btn-primary mt-auto"
-                        style="background:#1E3A8A;border-color:#1E3A8A;">
-                        Pinjam
-                    </a>
-                @endif
-            </div>
-        </div>
-
-        @if ($hasConflict)
-            <div class="modal fade" id="altModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title h6 fw-bold mb-0">Alternatif untuk {{ $item->name }}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body">
-                            @forelse ($alts as $alt)
-                                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                                    <div>
-                                        <div class="fw-semibold">{{ $alt->name }}</div>
-                                        <div class="small text-secondary">{{ $alt->category }} · Kondisi: {{ $alt->condition_status }}</div>
-                                    </div>
-                                    <a
-                                        href="{{ route('peminjaman.create', [
-                                            'item_id' => $alt->id,
-                                            'start_date' => $startDate,
-                                            'end_date' => $endDate,
-                                        ]) }}"
-                                        class="btn btn-sm btn-success"
-                                        style="background:#10B981;border-color:#10B981;">
-                                        Pilih
-                                    </a>
-                                </div>
-                            @empty
-                                <div class="text-secondary small">
-                                    Tidak ada item alternatif yang kosong pada kategori & rentang tanggal ini.
-                                </div>
-                            @endforelse
-                        </div>
-                    </div>
+                <div class="mt-auto">
+                    @if(!$hasConflict)
+                        <a href="{{ route('peminjaman.create', ['item_id' => $item->id, 'start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-navy w-100">
+                            Pinjam
+                        </a>
+                    @else
+                        <a href="{{ route('katalog.index', ['category' => $item->category]) }}" class="btn btn-outline-secondary w-100 rounded-3">
+                            Alternatif
+                        </a>
+                    @endif
                 </div>
             </div>
-        @endif
+        </div>
     @empty
         <div class="col-12">
-            <div class="bg-white p-4 rounded border text-center text-secondary">
-                Tidak ada item yang cocok dengan filter.
-            </div>
+            <div class="card-pk p-5 text-center text-secondary">Belum ada item yang cocok dengan filter.</div>
         </div>
     @endforelse
 </div>

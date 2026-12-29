@@ -15,6 +15,7 @@ class DemoUserSeeder extends Seeder
             ['email' => 'admin@kampus.ac.id'],
             ['name' => 'Admin Sarpras', 'password' => Hash::make('password123'), 'role' => 'admin']
         );
+
         User::updateOrCreate(
             ['email' => 'mahasiswa@kampus.ac.id'],
             ['name' => 'Mahasiswa Kampus', 'password' => Hash::make('password123'), 'role' => 'user']
@@ -27,7 +28,9 @@ class DemoUserSeeder extends Seeder
             ['Mic Wireless Set', 'Alat', 'Perlu Cek', false],
         ] as [$name, $category, $condition, $avail]) {
             Item::firstOrCreate(['name' => $name], [
-                'category' => $category, 'condition_status' => $condition, 'is_available' => $avail,
+                'category' => $category,
+                'condition_status' => $condition,
+                'is_available' => $avail,
             ]);
         }
     }
