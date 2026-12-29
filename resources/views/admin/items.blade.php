@@ -1,12 +1,14 @@
 @extends('layouts.app', ['title' => 'Kelola Item (Admin)'])
 
 @section('content')
-<div class="alert alert-light border small text-secondary mb-3">
-    Mode kelola item terbatas pada pembaruan kategori, kondisi, dan ketersediaan (penambahan barang baru dinonaktifkan).
+<div class="pk-page-header">
+    <div class="pk-notice-locked">
+        Mode kelola item terbatas pada pembaruan kategori, kondisi, dan ketersediaan (penambahan barang baru dinonaktifkan).
+    </div>
 </div>
 
-<div class="bg-white rounded border table-responsive">
-    <table class="table mb-0 align-middle">
+<div class="pk-card pk-table-wrap">
+    <table class="pk-table">
         <thead>
             <tr>
                 <th>Nama Item</th>
@@ -41,12 +43,12 @@
                                     type="checkbox"
                                     name="is_available"
                                     value="1"
-                                    class="form-check-input"
+                                    class="form-check-input pk-switch-input"
                                     @checked($item->is_available)>
                             </div>
                         </td>
                         <td style="width:120px;">
-                            <button type="submit" class="btn btn-sm btn-primary" style="background:#1E3A8A;border-color:#1E3A8A;">
+                            <button type="submit" class="btn btn-sm pk-btn-navy">
                                 Simpan
                             </button>
                         </td>
