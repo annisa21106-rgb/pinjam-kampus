@@ -35,6 +35,7 @@
                 <th>Kode</th>
                 <th>Item</th>
                 <th>Periode</th>
+                <th>Lokasi &amp; Jam Ambil</th>
                 <th>Status</th>
                 <th>Aksi</th>
             </tr>
@@ -43,16 +44,26 @@
             @forelse ($borrowings as $b)
                 @php
                     $badgeClass = match ($b->status) {
-                        'Disetujui' => 'bg-success',
-                        'Ditolak' => 'bg-danger',
-                        'Dikembalikan' => 'bg-primary',
-                        default => 'bg-warning text-dark',
+                        'Disetujui'                    => 'bg-success',
+                        'Diambil'                      => 'bg-info text-dark',
+                        'Menunggu Verifikasi Kembali' => 'bg-secondary',
+                        'Ditolak'                      => 'bg-danger',
+                        'Dikembalikan'                 => 'bg-primary',
+                        default                        => 'bg-warning text-dark',
                     };
                 @endphp
                 <tr>
                     <td class="fw-semibold">{{ $b->code }}</td>
                     <td>{{ $b->item->name }}</td>
                     <td class="small">{{ $b->start_date->format('d/m/Y') }} - {{ $b->end_date->format('d/m/Y') }}</td>
+                    <td class="small">
+                        @if ($b->pickup_location || $b->pickup_time)
+                            <div><strong>{{ $b->pickup_location ?? '-' }}</strong></div>
+                            <div>{{ $b->pickup_time ? \Illuminate\Support\Str::of($b->pickup_time)->substr(0, 5) . ' WIB' : '-' }}</div>
+                        @else
+                            <span class="text-secondary">Menunggu ACC</span>
+                        @endif
+                    </td>
                     <td>
                         <span class="badge {{ $badgeClass }}">{{ $b->status }}</span>
                         @if ($b->status === 'Ditolak' && $b->rejection_reason)
@@ -61,17 +72,17 @@
                     </td>
                     <td class="d-flex gap-2 flex-wrap">
                         <a href="{{ route('peminjaman.receipt', $b) }}" class="btn btn-sm btn-outline-primary">Bukti Form</a>
-                        @if ($b->status === 'Disetujui')
+                        @if (in_array($b->status, ['Disetujui', 'Diambil', 'Menunggu Verifikasi Kembali', 'Dikembalikan'], true))
                             <a href="{{ route('peminjaman.pdf', $b) }}" class="btn btn-sm btn-success" style="background:#10B981;border-color:#10B981;">
                                 Unduh PDF
                             </a>
                         @endif
-                        <a href="{{ route('peminjaman.show', $b) }}" class="btn btn-sm btn-outline-dark">Detail</a>
+                        <a href="{{ route('peminjaman.show', $b) }}" class="btn btn-sm btn-outline-dark">Detail &amp; Kembali</a>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="text-center text-secondary py-4">Belum ada pengajuan peminjaman.</td>
+                    <td colspan="6" class="text-center text-secondary py-4">Belum ada pengajuan peminjaman.</td>
                 </tr>
             @endforelse
         </tbody>

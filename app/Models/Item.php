@@ -12,11 +12,13 @@ class Item extends Model
     protected $table = 'items';
 
     protected $fillable = [
-        'name',
-        'category',
-        'condition_status',
-        'is_available',
-    ];
+    'name',
+    'category',
+    'condition_status',
+    'is_available',
+    'stock',
+    'photo',
+];
 
     protected $casts = [
         'is_available' => 'boolean',
