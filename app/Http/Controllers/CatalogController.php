@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Borrowing;
+use App\Models\Category;
 use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,7 +13,7 @@ class CatalogController extends Controller
     public function index(Request $request): View
     {
         $validated = $request->validate([
-            'category' => ['nullable', 'in:Alat,Ruangan'],
+            'category' => ['nullable', 'string', 'max:255'],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'search' => ['nullable', 'string', 'max:100'],
@@ -22,6 +23,8 @@ class CatalogController extends Controller
         $startDate = $validated['start_date'] ?? null;
         $endDate = $validated['end_date'] ?? null;
         $search = $validated['search'] ?? null;
+
+        $categories = Category::orderBy('name')->pluck('name');
 
         $items = Item::query()
             ->when($category, fn ($q) => $q->where('category', $category))
@@ -62,7 +65,7 @@ class CatalogController extends Controller
             'startDate' => $startDate,
             'endDate' => $endDate,
             'search' => $search,
+            'categories' => $categories,
         ]);
     }
 }
-

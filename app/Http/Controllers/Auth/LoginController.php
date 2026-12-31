@@ -35,6 +35,30 @@ class LoginController extends Controller
         return redirect()->route($isAdmin ? 'admin.dashboard' : 'user.dashboard');
     }
 
+    public function register(Request $request): RedirectResponse
+{
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+        'password' => ['required', 'string', 'min:6'],
+    ], [
+        'email.unique' => 'Email sudah terdaftar. Silakan gunakan email lain.',
+        'password.min' => 'Password minimal 6 karakter.',
+    ]);
+
+    $user = \App\Models\User::create([
+        'name' => $validated['name'],
+        'email' => $validated['email'],
+        'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+        'role' => 'user',
+    ]);
+
+    \Illuminate\Support\Facades\Auth::login($user);
+    $request->session()->regenerate();
+
+    return redirect()->route('user.dashboard');
+}
+
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
